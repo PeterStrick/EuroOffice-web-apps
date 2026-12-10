@@ -436,3 +436,11 @@
     top: 0;
     box-shadow: none;
 }
+
+// Optional Office 2010 PNG icons (Themes.js swaps them in while this theme is
+// active): each icon picks its 1x PNG or the sharper one by screen scaling.
+.o10-hi { display: none; }
+@media (min-resolution: 1.5dppx) {
+    .o10-lo { display: none; }
+    .o10-hi { display: inline; }
+}

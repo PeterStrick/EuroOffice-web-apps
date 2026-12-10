@@ -405,6 +405,51 @@ define([
             }
         };
 
+        // Optional Office 2010 icons: the Docker build writes
+        // resources/img/toolbar/office2010-icons.svg when PNG icons were supplied.
+        // Its symbols replace the stock ones of the same id while the Office 2010
+        // theme is active; the stock symbols are kept to switch back.
+        const office2010_icons = { saved: null, loading: null };
+        const swap_office2010_icons = function (theme_id) {
+            const on = theme_id == 'theme-office2010';
+            const st = office2010_icons;
+
+            if ( !on ) {
+                if ( st.saved ) {
+                    st.saved.forEach(function (s) {
+                        s.el.innerHTML = s.html;
+                        s.el.setAttribute('viewBox', s.viewBox);
+                    });
+                    st.saved = null;
+                    document.body.classList.remove('o10-icons');
+                }
+                return;
+            }
+            if ( st.saved || st.loading ) return;
+
+            st.loading = fetch('resources/img/toolbar/office2010-icons.svg')
+                .then(function (r) { return r.ok ? r.text() : ''; })
+                .catch(function () { return ''; })
+                .then(function (text) {
+                    st.loading = null;
+                    if ( !text || window.uitheme.relevant_theme_id() != 'theme-office2010' ) return;
+
+                    const doc = new DOMParser().parseFromString(text, 'image/svg+xml');
+                    const saved = [];
+                    doc.querySelectorAll('symbol[id]').forEach(function (sym) {
+                        document.querySelectorAll('symbol[id="' + sym.id + '"]').forEach(function (el) {
+                            saved.push({el: el, html: el.innerHTML, viewBox: el.getAttribute('viewBox')});
+                            el.innerHTML = sym.innerHTML;
+                            el.setAttribute('viewBox', sym.getAttribute('viewBox'));
+                        });
+                    });
+                    if ( saved.length ) {
+                        st.saved = saved;
+                        document.body.classList.add('o10-icons');
+                    }
+                });
+        };
+
         const apply_theme = function (id) {
             window.uitheme.set_id(id);
 
@@ -419,6 +464,7 @@ define([
 
             document.body.className = document.body.className.replace(/theme-[\w-]+\s?/gi, '').trim();
             document.body.classList.add(theme_id, 'theme-type-' + themes_map[theme_id].type);
+            swap_office2010_icons(theme_id);
 
             let icons_base_url = getComputedStyle(document.body).getPropertyValue('--sprite-button-icons-base-url');
             if ( !!themes_map[theme_id].icons ) {
@@ -546,6 +592,7 @@ define([
 
                 if ( !(Common.Utils.isIE10 || Common.Utils.isIE11) && !Common.Controllers.Desktop.isActive() )
                     window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', on_system_theme_dark.bind(this));
+                swap_office2010_icons(theme_id);
                 Common.NotificationCenter.on('document:ready', on_document_ready.bind(this));
             },
 
