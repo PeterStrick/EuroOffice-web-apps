@@ -36,6 +36,7 @@
   "Common.UI.SynchronizeTip.textNew": "New",
   "Common.UI.SynchronizeTip.textSynchronize": "The document has been changed by another user.<br>Please click to save your changes and reload the updates.",
   "Common.UI.Themes.txtThemeClassicLight": "Classic light",
+  "Common.UI.Themes.txtThemeOffice2010": "Office 2010",
   "Common.UI.Themes.txtThemeContrastDark": "Contrast Dark",
   "Common.UI.Themes.txtThemeDark": "Dark",
   "Common.UI.Themes.txtThemeGray": "Gray",

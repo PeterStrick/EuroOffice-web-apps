@@ -1,0 +1,438 @@
+/*
+ * SPDX-FileCopyrightText: Euro-Office contributors
+ * Office 2010 (Silver)-inspired UI theme: rules that colour tokens alone cannot express.
+ * Colour tokens live in colors-table-office2010.less.
+ *
+ * Colours were measured from Office 2010 screenshots (1280x720, 100% scaling).
+ * Gradients are applied with background-image so they layer on top of whatever
+ * background-color the stock rules set and do not have to win specificity fights
+ * (e.g. the spreadsheet editor's #statusbar).
+ */
+
+@o10-text:             #3b3b3b;
+@o10-title:            linear-gradient(to bottom, #ecedf1 0%, #e4e5e9 100%);
+@o10-strip:            linear-gradient(to bottom, #e4e5e9 0%, #e2e6e9 60%, #e0e4e7 100%);
+@o10-strip-flat:       #e4e5e9;
+@o10-tab-border:       #b6b7b9;
+@o10-group-line:       #c8c8c8;
+
+@o10-ribbon:           linear-gradient(to bottom, #ffffff 0%, #ffffff 40%, #fafafa 70%, #f3f4f6 85%, #eaedf2 100%);
+@o10-ribbon-border:    #a0a3a8;
+@o10-statusbar:        linear-gradient(to bottom, #f4f7f9 0, #e0e4e7 3px, #d1d5d8 55%, #c0c5c8 100%);
+
+// Ribbon buttons (Bold button: focused / pressed / pressed + focused)
+@o10-hover:            linear-gradient(to bottom, #fff2b7 0%, #fee99a 20%, #fde68c 45%, #f8e092 60%, #fbeda6 85%, #fff8d0 100%);
+@o10-hover-border:     #dbce99;
+@o10-hover-inner:      rgba(255, 255, 255, .55);
+@o10-pressed:          linear-gradient(to bottom, #fadf8a 0%, #ffdf62 20%, #ffd666 50%, #ffd879 65%, #ffe270 85%, #fff39a 100%);
+@o10-pressed-border:   #a99759;
+@o10-pressed-hover:    linear-gradient(to bottom, #fff0ba 0%, #ffed88 25%, #ffe05f 50%, #ffe375 80%, #fffad0 100%);
+@o10-pressed-hover-border: #9f8f60;
+
+// Menu / list item highlight (font size list, borders menu)
+@o10-menu-hover:       linear-gradient(to bottom, #fff7d7 0%, #fde8b3 15%, #fceb99 40%, #fdf1bd 70%, #fff8d7 90%, #fffcce 100%);
+@o10-menu-hover-border:#d3cb8c;
+@o10-menu-border:      #aaaaaa;
+
+// File button: border colour + gradient per editor (Word, Excel, PowerPoint,
+// Access for PDF, Visio for drawings)
+.o10-file(@border; @c0; @c20; @c50; @c85; @c100) {
+    background-color: @c50;
+    background-image: linear-gradient(to bottom, @c0 0%, @c20 20%, @c50 50%, @c85 85%, @c100 100%);
+    box-shadow: inset 0 0 0 1px @border;
+}
+// Backstage: selected entry in the File menu
+.o10-backstage(@border; @top; @bottom) {
+    background-color: @bottom;
+    background-image: linear-gradient(to bottom, @top 0%, @bottom 100%);
+    box-shadow: inset 0 1px 0 0 @border, inset 0 -1px 0 0 @border;
+}
+// Backstage: hovered entry (light tint between two coloured lines) and the
+// two-pixel accent line under the tab strip
+.o10-backstage-hover(@line; @tint) {
+    background-color: @tint;
+    background-image: none;
+    box-shadow: inset 0 1px 0 0 @line, inset 0 -1px 0 0 @line;
+}
+.o10-backstage-accent(@c1; @c2) {
+    // drawn on top: the menu and content panels would cover an inset shadow
+    &::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 0;
+        height: 2px;
+        z-index: 10;
+        pointer-events: none;
+        background: linear-gradient(to bottom, @c1 50%, @c2 50%);
+    }
+}
+
+.theme-office2010 {
+
+    // ------------------------------------------------------------------
+    // Title row and tab strip: silver instead of the editor colour
+    // (the editor colour is kept for the File button only)
+    // ------------------------------------------------------------------
+    #toolbar:not(.style-off-tabs),
+    #toolbar:not(.style-off-tabs) .toolbar,
+    .toolbar .tabs,
+    .toolbar .box-tabs .extra,
+    #box-document-title,
+    &.pdf-form #box-document-title,
+    &.pdf-form .toolbar .tabs,
+    &.pdf-form .toolbar .box-tabs .extra {
+        background-color: @o10-strip-flat;
+    }
+
+    #box-document-title {
+        background-image: @o10-title;
+        color: @o10-text;
+    }
+
+    .toolbar .tabs,
+    .toolbar .box-tabs .extra {
+        background-image: @o10-strip;
+    }
+
+    // ------------------------------------------------------------------
+    // Ribbon tabs
+    // ------------------------------------------------------------------
+    .toolbar .tabs {
+        > ul {
+            padding-left: 2px;
+        }
+
+        li {
+            margin: 0 1px;
+
+            &:hover:not(.active):not([data-layout-name="toolbar-file"]) {
+                background-color: #e8e9eb;
+                box-shadow: inset 0 -1px 0 0 @o10-tab-border,
+                            inset 1px 0 0 0 @o10-tab-border,
+                            inset -1px 0 0 0 @o10-tab-border,
+                            inset 0 1px 0 0 @o10-tab-border,
+                            inset 2px 2px 0 0 #fafbfd;
+            }
+
+            // Raised, rounded active tab that merges into the ribbon body
+            &.active {
+                background-color: #fff;
+                box-shadow: inset 1px 0 0 0 @o10-tab-border,
+                            inset -1px 0 0 0 @o10-tab-border,
+                            inset 0 1px 0 0 @o10-tab-border;
+            }
+
+            > a {
+                color: @o10-text;
+            }
+        }
+
+        &:not(.style-off-tabs *):not(.z-clear *).short li.active:after {
+            background: #fff;
+        }
+
+        // Fade under the scroll arrows matches the silver strip
+        .scroll.left {
+            box-shadow: 18px calc(var(--toolbar-tabs-scroller-height, 38px) - 1px) 0 10px @o10-tab-border, 5px 0 20px 5px @o10-strip-flat;
+        }
+        .scroll.right {
+            box-shadow: -10px calc(var(--toolbar-tabs-scroller-height, 38px) - 1px) 0 10px @o10-tab-border, -5px 0 20px 5px @o10-strip-flat;
+        }
+        .scroll:after {
+            border-color: @o10-text;
+        }
+    }
+
+    // Folded viewer layout: a more specific stock rule would use the editor colour
+    .toolbar.folded.z-clear .tabs .scroll.left {
+        box-shadow: 18px calc(var(--toolbar-tabs-scroller-height, 38px) - 1px) 0 10px @o10-tab-border, 5px 0 20px 5px @o10-strip-flat;
+    }
+    .toolbar.folded.z-clear .tabs .scroll.right {
+        box-shadow: -10px calc(var(--toolbar-tabs-scroller-height, 38px) - 1px) 0 10px @o10-tab-border, -5px 0 20px 5px @o10-strip-flat;
+    }
+
+    // No fade while the arrows are disabled (nothing is scrolled under them);
+    // otherwise the silver glow spills over the coloured File button
+    .toolbar .tabs .scroll.disabled,
+    .toolbar.folded.z-clear .tabs .scroll.disabled {
+        box-shadow: none;
+    }
+
+    // ------------------------------------------------------------------
+    // File button
+    // ------------------------------------------------------------------
+    .toolbar .tabs li[data-layout-name="toolbar-file"] {
+        margin: 0 4px 0 0;
+        border-top-left-radius: 2px;
+        border-top-right-radius: 2px;
+        .o10-file(#224c88; #4683dd; #3268c6; #2b5dbb; #2a6bcb; #3f78cc);
+
+        > a {
+            color: #fff;
+            padding: 0 17px;
+        }
+
+        &:hover,
+        &.active {
+            filter: brightness(1.08);
+
+            > a {
+                color: #fff;
+            }
+        }
+    }
+
+    &[data-editor-type="spreadsheet"] .toolbar .tabs li[data-layout-name="toolbar-file"] {
+        .o10-file(#276029; #43993e; #2f8429; #2b7d2b; #3c9c31; #5aa64c);
+    }
+    &[data-editor-type="presentation"] .toolbar .tabs li[data-layout-name="toolbar-file"] {
+        .o10-file(#a33a27; #f76f47; #eb5439; #e55025; #f3642c; #f07a45);
+    }
+    &[data-editor-type="pdf"] .toolbar .tabs li[data-layout-name="toolbar-file"],
+    &.pdf-form .toolbar .tabs li[data-layout-name="toolbar-file"] {
+        .o10-file(#770c3a; #c92267; #c00755; #b5034f; #d32a6f; #d73777);
+    }
+    &[data-editor-type="drawing"] .toolbar .tabs li[data-layout-name="toolbar-file"] {
+        .o10-file(#343d98; #4f64d7; #2e4ebd; #2b49a9; #455cc6; #5b72c0);
+    }
+
+    // ------------------------------------------------------------------
+    // Ribbon body
+    // ------------------------------------------------------------------
+    .toolbar .box-controls,
+    .toolbar .more-container {
+        background-image: @o10-ribbon;
+    }
+
+    .toolbar .box-controls:not(.z-clear *):before {
+        box-shadow: 0 1px 0 0 @o10-ribbon-border, 0 2px 0 0 rgba(0, 0, 0, .06);
+    }
+
+    // Group dividers: thin grey line with a white highlight
+    .toolbar .box-controls .separator:not(.invisible) {
+        border-left-color: @o10-group-line;
+        box-shadow: 1px 0 0 0 #fff;
+    }
+
+    // ------------------------------------------------------------------
+    // Buttons: amber hover / pressed with a thin border
+    // ------------------------------------------------------------------
+    .btn-toolbar,
+    .btn-category {
+        &:hover:not(.disabled),
+        .over:not(.disabled) {
+            background-image: @o10-hover;
+            box-shadow: inset 0 0 0 1px @o10-hover-border, inset 0 0 0 2px @o10-hover-inner;
+        }
+
+        &:active:not(.disabled),
+        &.active:not(.disabled) {
+            background-image: @o10-pressed;
+            box-shadow: inset 0 0 0 1px @o10-pressed-border;
+            color: @o10-text;
+
+            &:hover {
+                background-image: @o10-pressed-hover;
+                box-shadow: inset 0 0 0 1px @o10-pressed-hover-border;
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------
+    // Drop-down menus and lists
+    // ------------------------------------------------------------------
+    .dropdown-menu {
+        border-color: @o10-menu-border;
+        box-shadow: 2px 2px 3px rgba(0, 0, 0, .18);
+
+        li > a:hover,
+        li > a:focus,
+        li > a.focus,
+        li.over > a {
+            background-image: @o10-menu-hover;
+            box-shadow: inset 0 0 0 1px @o10-menu-hover-border;
+            border-radius: 2px;
+        }
+
+        .divider {
+            background-color: transparent;
+            background-image: repeating-linear-gradient(to right, #c5c5c5 0, #c5c5c5 1px, transparent 1px, transparent 3px);
+        }
+    }
+
+    // ------------------------------------------------------------------
+    // File menu: Backstage-style left pane
+    // ------------------------------------------------------------------
+    #file-menu-panel {
+        .o10-backstage-accent(#b4c2ef; #a0b1df);
+    }
+
+    #file-menu-panel .panel-menu {
+        background-color: #e9eaee;
+        border-right-color: #c1c2c3;
+
+        li.fm-btn {
+            &:hover:not(.disabled):not(.active),
+            &.highlight-tip:not(.active) {
+                .o10-backstage-hover(#4a8ae8; #dfe8f5);
+            }
+
+            &.active:not(.disabled) {
+                .o10-backstage(#2e62ab; #307de5; #61a1f8);
+
+                > a {
+                    color: #fff;
+                }
+
+                svg.menu-item-icon {
+                    --icon-gray-primary: #fff;
+                }
+            }
+        }
+    }
+
+    // Per editor: [selector prefix]; accent line; hover line + tint; selected border + gradient
+    .o10-fm(@accent1; @accent2; @hline; @htint; @sborder; @stop; @sbottom) {
+        #file-menu-panel {
+            .o10-backstage-accent(@accent1; @accent2);
+        }
+        #file-menu-panel .panel-menu li.fm-btn {
+            &:hover:not(.disabled):not(.active),
+            &.highlight-tip:not(.active) {
+                .o10-backstage-hover(@hline; @htint);
+            }
+            &.active:not(.disabled) {
+                .o10-backstage(@sborder; @stop; @sbottom);
+            }
+        }
+    }
+    &[data-editor-type="spreadsheet"] {
+        .o10-fm(#c1dbbe; #a8c6a4; #48b814; #e2efdc; #318024; #2fa916; #6bcf37);
+    }
+    &[data-editor-type="presentation"] {
+        .o10-fm(#fbcaa2; #ebba92; #fa8943; #f8e8dc; #d94e3b; #f36f31; #fdac5d);
+    }
+    // Access 2010 colours for PDF (measured: selected "New", hovered "Print")
+    &[data-editor-type="pdf"],
+    &.pdf-form {
+        .o10-fm(#fba3c7; #eb8db5; #df4079; #f3e3ed; #8a0037; #c3285e; #ef6894);
+    }
+    &[data-editor-type="drawing"] {
+        .o10-fm(#b9c6f3; #a5b3e2; #557cf1; #e1e6f7; #3850b4; #406ad8; #6a90fd);
+    }
+
+    // ------------------------------------------------------------------
+    // Dialogs: Windows 7 (Office 2010 era) look
+    // ------------------------------------------------------------------
+    .asc-window {
+        background-color: #f0f0f0;
+        border-color: #898c95;
+        border-radius: 0;
+
+        > .header {
+            background: linear-gradient(to bottom, #98b4d0 0%, #b9d1ea 100%);
+            border-bottom-color: #898c95;
+            border-radius: 0;
+            color: #000;
+            font-weight: normal;
+        }
+
+        > .body {
+            background-color: #f0f0f0;
+            border-radius: 0;
+        }
+    }
+
+    .dlg-btn,
+    .dlg-btn.primary {
+        color: #000;
+        font-weight: normal;
+        border: 1px solid #707070;
+        border-radius: 3px;
+        background-color: #e5e5e5;
+        background-image: linear-gradient(to bottom, #f2f2f2 0%, #ebebeb 49%, #dddddd 50%, #cfcfcf 100%);
+        box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .7);
+
+        &:not(.disabled):hover,
+        &:not(.disabled).hover {
+            border-color: #3c7fb1;
+            background-color: #d9f0fc;
+            background-image: linear-gradient(to bottom, #eaf6fd 0%, #d9f0fc 49%, #bee6fd 50%, #a7d9f5 100%);
+        }
+
+        &:not(.disabled):active,
+        &:not(.disabled).active {
+            border-color: #2c628b;
+            background-color: #c4e5f6;
+            background-image: linear-gradient(to bottom, #e5f4fc 0%, #c4e5f6 49%, #98d1ef 50%, #68b3db 100%);
+            box-shadow: none;
+        }
+    }
+
+    // The default button, and any focused one: blue border with the light-blue inner glow
+    .dlg-btn.primary,
+    .dlg-btn:not(.disabled):focus,
+    .dlg-btn.primary:not(.disabled):focus {
+        border-color: #3c7fb1;
+        box-shadow: inset 0 0 0 1px #42d1f5;
+    }
+
+    // ------------------------------------------------------------------
+    // Visio: page thumbnails pane edge like the Shapes / Pan & Zoom panes,
+    // page tabs like Visio 2010's (white, thin border, no coloured stripe)
+    // ------------------------------------------------------------------
+    &[data-editor-type="drawing"] {
+        // The thumbnails are a canvas painted by the editor engine in the
+        // toolbar colour (#f8f8f9, close to Visio's white pane content);
+        // add the pane's dark edge line
+        #id_panel_thumbnails {
+            box-shadow: inset -1px 0 0 0 #8a9096;
+        }
+
+        #status-sheets-bar .nav-tabs > li {
+            background-color: transparent;
+
+            > span {
+                background-color: #eef1f4;
+                border-color: #a6acb3;
+                color: @o10-text;
+            }
+
+            &.active > span,
+            &.selected > span {
+                background-color: #fff;
+                border-top: 1px solid #a6acb3;
+                border-bottom-color: #fff;
+                box-shadow: none;
+                padding-top: 0;
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------
+    // Status bar
+    // ------------------------------------------------------------------
+    .statusbar,
+    #statusbar {
+        background-image: @o10-statusbar;
+    }
+}
+
+// ----------------------------------------------------------------------
+// Euro-Office build theme: Office 2010 had no coloured strip above the
+// window, so hide the per-editor accent strip while this theme is active.
+// Selectors mirror theme/euro-office/assets/less/overrides/header.less with
+// one extra class so they win.
+// ----------------------------------------------------------------------
+:root body.theme-office2010[data-editor-type] #viewport {
+    top: 0;
+}
+:root body.theme-office2010[data-editor-type] #viewport::before {
+    display: none;
+}
+:root body.theme-office2010[data-editor-type].desktop-singlewindow #box-document-title {
+    top: 0;
+    box-shadow: none;
+}

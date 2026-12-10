@@ -98,6 +98,27 @@ define([
                                 }`
                 },
             },
+            'theme-office2010': {
+                text: locale.txtThemeOffice2010 || 'Office 2010',
+                type: 'light',
+                source: 'static',
+                skeleton: {
+                    css: `.loadmask {--sk-height-toolbar-controls: 66px; --sk-layout-padding-toolbar: 0;
+                                    --sk-shadow-toolbar: inset 0 -1px #a0a3a8; --sk-border-radius-toolbar: 0;
+                                    --sk-background-toolbar-header-word: #e4e5e9; --sk-background-toolbar-header-pdf: #e4e5e9;
+                                    --sk-background-toolbar-header-slide: #e4e5e9; --sk-background-toolbar-header-cell: #e4e5e9;
+                                    --sk-background-toolbar-header-visio: #e4e5e9;
+                                    --sk-background-toolbar: #e4e5e9; --sk-background-toolbar-controls: #fdfdfd;
+                                    --sk-background-toolbar-tab: rgba(0,0,0,.08); --sk-background-toolbar-button: #dde2e8;
+                                    --sk-layout-padding-toolbar-controls: 0 7px; --sk-layout-padding-header: 0 8px;
+                                    --sk-canvas-background: #c3c6cb; --sk-canvas-content-background: #fff;
+                                    --sk-canvas-page-border: #b1b2b4; --sk-canvas-line: rgba(0,0,0,.05);
+                                    --sk-height-formula: 24px; --sk-padding-formula: 0 0 4px 0;
+                                    --sk-border-style-formula: solid; --sk-gap-formula-field: 20px;
+                                    --sk-border-radius-formula-field: 0px; --sk-layout-padding-placeholder: 46px auto;
+                                }`
+                },
+            },
             'theme-dark': {
                 text: locale.txtThemeDark || 'Dark',
                 type: 'dark',
